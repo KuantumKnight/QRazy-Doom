@@ -1,0 +1,24 @@
+# Local game files, packer cache and private output
+*.[Ww][Aa][Dd]
+*.[Pp][Nn][Gg]
+*.zip
+*.exe
+*.dll
+*.xz
+.cache/
+extracted/
+dist/
+private-web/
+offline/
+node_modules/
+build/
+*.spec
+*.lmp
+*.dsg
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
