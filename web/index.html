@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-type="software" data-state="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111211">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <meta name="description" content="Play DOOM in the browser. The game loads from the pixels of one QR image.">
+  <title>QRazy Doom</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="player.css">
+  <script src="release.js"></script>
+  <script type="module" src="player.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><img src="mark.svg" width="30" height="30" alt="">QRazy <b>DOOM</b></h1>
+      <span class="edition"></span>
+      <div class="tools">
+        <button id="qr" title="Show QR code" aria-label="Show QR code" disabled>
+          <svg viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 14v3h3v4m3-8v3m-8 4h1m7 1v-1"/></svg>
+        </button>
+        <button id="sound" title="Enable sound" aria-label="Enable sound" aria-pressed="false" disabled>
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></svg>
+        </button>
+        <button id="menu" title="Game menu (Esc)" aria-label="Game menu" disabled>
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button id="expand" title="Fullscreen" aria-label="Fullscreen">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="console" aria-label="Game console">
+      <div class="display">
+        <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="DOOM. Use WASD to move, left and right arrows to turn, space to fire and E to use."></canvas>
+        <div id="boot" role="status">
+          <img src="mark.svg" alt="" width="48" height="48">
+          <div id="status">Reading QR image…</div>
+          <progress value="5" max="100" aria-label="Loading game"></progress>
+          <button id="retry" hidden>Try again</button>
+        </div>
+      </div>
+
+      <div class="touch" aria-label="Touch controls">
+        <div class="left">
+          <div id="pad" aria-label="Drag to move and turn">
+            <i></i><i></i><i></i><i></i><span></span>
+          </div>
+          <div class="pair">
+            <button data-key="KeyA" aria-label="Strafe left">◀</button>
+            <button data-key="KeyD" aria-label="Strafe right">▶</button>
+          </div>
+        </div>
+        <div class="right">
+          <button class="fire" data-key="Space">FIRE</button>
+          <button data-key="KeyE">USE</button>
+          <button data-key="Enter">ENTER</button>
+        </div>
+        <div class="weapons" aria-label="Select weapon">
+          <button data-key="Digit1">1</button><button data-key="Digit2">2</button>
+          <button data-key="Digit3">3</button><button data-key="Digit4">4</button>
+          <button data-key="Digit5">5</button><button data-key="Digit6">6</button>
+          <button data-key="Digit7">7</button>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <span><kbd>WASD</kbd> Move</span><span><kbd>← →</kbd> Turn</span>
+      <span><kbd>Space</kbd> Fire</span><span><kbd>E</kbd> Use</span>
+      <span><kbd id="slots">1–7</kbd> Weapon</span><span><kbd>Esc</kbd> Menu</span>
+    </footer>
+  </main>
+  <dialog aria-labelledby="qr-title">
+    <button id="close" aria-label="Close">×</button>
+    <h2 id="qr-title">Scan to play</h2>
+    <p></p>
+    <img id="code" alt="QR code for this game" width="300" height="300">
+    <a class="save" href="qr.png" download="QRazy-Doom.png">Save QR image</a>
+    <a href="credits.txt" target="_blank" rel="noopener">Credits &amp; engine source</a>
+  </dialog>
+</body>
+</html>
