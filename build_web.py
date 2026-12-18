@@ -175,6 +175,11 @@ def prepare(path, base, *, private=False):
     if private:
         print(f"Private {game['edition']} build in private-web/ for {url}. Do not publish these files.")
     else:
+        from build_offline import build as build_svg
+
+        offline = build_svg(LOADER_HASH, SOURCE_HASH)
+        shutil.copyfile(offline, output / offline.name)
+        files.append(offline.name)
         with ZipFile(PROJECT / "QRazy-Doom-web.zip", "w", compression=ZIP_DEFLATED) as site:
             for name in files:
                 site.write(output / name, name)

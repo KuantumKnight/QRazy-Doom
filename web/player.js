@@ -116,6 +116,7 @@ async function launch() {
   $('.edition').textContent = label.toUpperCase()
   $('dialog p').textContent = 'DOOM ' + label
   if (shareware) {
+    $('#offline').hidden = Boolean(release.image)
     document.querySelectorAll('[data-key=Digit6],[data-key=Digit7]').forEach(b => b.remove())
     $('#slots').textContent = '1–5'
   }

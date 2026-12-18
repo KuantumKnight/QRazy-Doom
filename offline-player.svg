@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:html="http://www.w3.org/1999/xhtml"
+     width="100%" height="100%" viewBox="0 0 420 556" style="background:#111211">
+  <title>QRazy DOOM · Play offline</title>
+  <desc>Open this interactive SVG file in your browser and tap the QR image to play locally. Scanning it with a camera opens the online player.</desc>
+  <html:meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    text { font-family:Arial,sans-serif; fill:#f0ece2 }
+    #start { cursor:pointer; outline:none; touch-action:manipulation }
+    #start:hover .play, #start:focus-visible .play { fill:#ff805f }
+    #start:focus-visible .play { stroke:white; stroke-width:3 }
+    .label { font:600 13px monospace; fill:#cbc9c0; letter-spacing:1px }
+  </style>
+  <g id="start" role="button" tabindex="0" aria-label="Play DOOM offline">
+    <rect width="420" height="556" fill="#111211"/>
+    <image href="@MARK@" x="30" y="26" width="26" height="26"/>
+    <text x="66" y="48" font-size="24" font-weight="bold" letter-spacing="-1">QRazy <tspan fill="#ff592f">DOOM</tspan></text>
+    <text x="390" y="45" text-anchor="end" class="label">@EDITION@</text>
+    <rect x="30" y="72" width="360" height="360" fill="white"/>
+    <image id="qr-image" x="30" y="72" width="360" height="360" href="@PNG@"/>
+    <rect class="play" x="30" y="451" width="360" height="56" rx="6" fill="#ff592f"/>
+    <path d="M128 469v20l16-10z" fill="#120e0a"/>
+    <text x="157" y="486" style="fill:#120e0a;font:bold 19px monospace;letter-spacing:.8px">PLAY OFFLINE</text>
+    <text x="210" y="535" font-size="15" text-anchor="middle" style="fill:#cbc9c0">Open this SVG in a browser and tap the QR.</text>
+  </g>
+  <foreignObject id="game" width="100%" height="100%" style="display:none">
+    <iframe xmlns="http://www.w3.org/1999/xhtml" id="player" title="DOOM"
+            allowfullscreen="allowfullscreen" style="display:block;border:0;width:100%;height:100%"/>
+  </foreignObject>
+  <metadata id="game-page"><![CDATA[@PLAYER@]]></metadata>
+  <script><![CDATA[
+    const start = document.getElementById('start')
+    function launch() {
+      if (start.hidden) return
+      start.hidden = true
+      const image = document.getElementById('qr-image').getAttribute('href')
+      const frame = document.getElementById('player')
+      document.documentElement.removeAttribute('viewBox')
+      start.style.display = 'none'
+      document.getElementById('game').style.display = 'block'
+      // The visible image is the only copy of the game in this file.
+      frame.srcdoc = document.getElementById('game-page').textContent.replace('@IMAGE_DATA@', () => image)
+      frame.focus()
+    }
+    start.addEventListener('click', launch)
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        launch()
+      }
+    })
+  ]]></script>
+</svg>
