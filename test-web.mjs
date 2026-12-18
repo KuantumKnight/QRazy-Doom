@@ -47,6 +47,8 @@ async function running(page) {
   assert.equal(await page.evaluate(() => Module.FS.stat('/doom1.wad').size), 4196020)
   assert.equal(await page.evaluate(() => Module.wasmBinary.length), 2283167)
   assert.equal(await page.evaluate(() => release.url), scan.href)
+  assert.equal(await page.locator('#steps li.done').count(), 4)
+  assert.equal(await page.locator('progress').getAttribute('value'), '4')
   await page.waitForTimeout(1800) // Let the initial wipe and weapon raise finish.
 }
 
@@ -123,16 +125,39 @@ for (const [name, engine, options] of [['chrome', chromium, {channel: 'chrome'}]
   })
 }
 
+test('the intro fits on a small phone and can be skipped', {timeout: 25000}, async t => {
+  const browser = await chromium.launch({channel: 'chrome', headless: true})
+  t.after(() => browser.close())
+  const page = await browser.newPage({viewport: {width: 320, height: 568}, isMobile: true, hasTouch: true})
+  const {requests, errors} = await localSite(page)
+  await page.waitForSelector('#boot[data-step="2"]', {timeout: 7000})
+  const fits = await page.evaluate(() => {
+    const boot = document.querySelector('#boot').getBoundingClientRect()
+    const items = document.querySelectorAll('#preview, #steps li, #skip')
+    return [...items].every(item => {
+      const r = item.getBoundingClientRect()
+      return r.width > 0 && r.left >= boot.left && r.right <= boot.right && r.top >= boot.top && r.bottom <= boot.bottom
+    })
+  })
+  assert.ok(fits, 'QR, all four steps and skip button must be inside the boot screen')
+  await page.locator('#skip').tap({timeout: 2000})
+  await running(page)
+  assert.ok(await page.locator('#boot').evaluate(el => el.classList.contains('instant')))
+  assert.equal(requests.filter(file => file === 'qr.png').length, 1)
+  assert.deepEqual(errors, [])
+})
+
 test('a damaged PNG stops launch, then retry restores keyboard gameplay', {timeout: 35000}, async t => {
   const browser = await chromium.launch({channel: 'chrome', headless: true})
   t.after(() => browser.close())
-  const page = await browser.newPage({viewport: {width: 1280, height: 800}})
+  const page = await browser.newPage({viewport: {width: 1280, height: 800}, reducedMotion: 'reduce'})
   const {requests, errors} = await localSite(page, {damage: true})
   await page.waitForSelector('html[data-state=error] #retry', {timeout: 8000})
   assert.ok(!requests.includes('chocolate-doom.js'))
   await page.locator('#retry').click()
   await page.waitForLoadState()
   await running(page)
+  assert.ok(await page.locator('#boot').evaluate(el => el.classList.contains('instant')))
   await layout(page, 'desktop', 1280, 800)
   await page.keyboard.down('Space')
   await page.waitForTimeout(290)

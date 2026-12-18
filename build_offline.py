@@ -48,6 +48,7 @@ def player(release, mark, loader_hash, source_hash):
     source_uri = uri("application/zip", source)
     html = (WEB / "index.html").read_text("utf-8").replace('="mark.svg"', f'="{mark}"')
     replacements = {
+        'src="masthead.svg"': 'src="' + uri("image/svg+xml", (WEB / "masthead.svg").read_bytes()) + '"',
         '<link rel="stylesheet" href="player.css">': f'<style>{style}</style>',
         '<script src="release.js"></script>': f"<script>window.release = {config}</script>",
         '<script type="module" src="player.js"></script>': f'<script type="module">{script}</script>',

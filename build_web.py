@@ -152,7 +152,7 @@ def prepare(path, base, *, private=False):
     }
     output = PROJECT / ("private-web" if private else "dist")
     output.mkdir(exist_ok=True)
-    files = ["index.html", "player.js", "player.css", "controls.js", "credits.txt", "mark.svg"]
+    files = ["index.html", "player.js", "player.css", "controls.js", "credits.txt", "mark.svg", "masthead.svg"]
     for name in files:
         shutil.copyfile(PROJECT / "web" / name, output / name)
     shutil.copyfile(loader, output / "chocolate-doom.js")
