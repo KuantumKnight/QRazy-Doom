@@ -38,7 +38,7 @@ async function verify(data, hash) {
 // Read raw RGBA16 samples. An HTML canvas would discard half their bits.
 async function readGame() {
   const { side: width, border, corner, bytes, pngBytes, digest } = release
-  const response = await fetch('qr.png')
+  const response = await fetch(release.image || 'qr.png')
   if (!response.ok) throw new Error('Cannot load qr.png. Check the connection and try again.')
   const png = new Uint8Array(await response.arrayBuffer())
   const view = new DataView(png.buffer)
@@ -105,7 +105,9 @@ const config = [
 
 async function launch() {
   if (!release) throw new Error('Missing game build. Reload the page.')
-  if (!window.isSecureContext || !crypto.subtle) throw new Error('Open the HTTPS site or use localhost.')
+  if (!window.isSecureContext || !crypto.subtle) {
+    throw new Error(release.image ? 'Open the saved file directly in Chrome or Edge.' : 'Open the HTTPS site or use localhost.')
+  }
   if (!window.DecompressionStream || !window.WebAssembly) throw new Error('Open this page in a current browser.')
   const shareware = release.edition === 'Shareware'
   const filename = shareware ? 'doom1.wad' : 'doom.wad'
@@ -114,6 +116,7 @@ async function launch() {
   $('.edition').textContent = label.toUpperCase()
   $('dialog p').textContent = 'DOOM ' + label
   if (shareware) {
+    $('#offline').hidden = Boolean(release.image)
     document.querySelectorAll('[data-key=Digit6],[data-key=Digit7]').forEach(b => b.remove())
     $('#slots').textContent = '1–5'
   }
@@ -148,7 +151,7 @@ async function launch() {
     }
   }
   const script = document.createElement('script')
-  script.src = 'chocolate-doom.js'
+  script.src = release.loader || 'chocolate-doom.js'
   script.integrity = release.integrity
   script.onerror = () => fail(new Error('Cannot load the verified browser engine.'))
   document.head.append(script)
