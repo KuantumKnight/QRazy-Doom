@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111211">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="gaming">
-  <meta name="description" content="Play DOOM in the browser. The game loads from the pixels of one QR image.">
+  <meta name="description" content="Scan one image. Watch the browser recover DOOM and its engine from the pixels, then play Episode 1.">
   <title>QRazy Doom</title>
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="player.css">
@@ -37,10 +37,26 @@
     <section class="console" aria-label="Game console">
       <div class="display">
         <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="DOOM. Use WASD to move, left and right arrows to turn, space to fire and E to use."></canvas>
-        <div id="boot" role="status">
-          <img src="mark.svg" alt="" width="48" height="48">
-          <div id="status">Reading QR image…</div>
-          <progress value="5" max="100" aria-label="Loading game"></progress>
+        <div id="boot" aria-label="Loading DOOM">
+          <img class="banner" src="masthead.svg" alt="QRazy Doom" width="1200" height="232">
+          <div class="reader">
+            <div class="scanner" aria-hidden="true">
+              <img id="preview" src="mark.svg" alt="">
+              <div class="beam"></div>
+            </div>
+            <ol id="steps" aria-label="Game startup">
+              <li><b>01</b><div>Read QR image<small>qr.png</small></div></li>
+              <li><b>02</b><div>Decode pixels<small>16-bit RGBA</small></div></li>
+              <li><b>03</b><div>Verify game data<small>SHA-256</small></div></li>
+              <li><b>04</b><div>Enter the Hangar<small>E1M1</small></div></li>
+            </ol>
+          </div>
+          <div class="bootbar">
+            <span id="phase" aria-hidden="true">01 / 04</span>
+            <progress value="0" max="4" aria-label="Completed startup steps"></progress>
+            <button id="skip" type="button">Skip intro <span aria-hidden="true">»</span></button>
+          </div>
+          <div id="status" role="status">Reading QR image…</div>
           <button id="retry" hidden>Try again</button>
         </div>
       </div>
@@ -79,6 +95,7 @@
     <h2 id="qr-title">Scan to play</h2>
     <p></p>
     <img id="code" alt="QR code for this game" width="300" height="300">
+    <div class="scan-help">Point your camera at the code and tap the link. The game starts automatically.</div>
     <a class="save" href="qr.png" download="QRazy-Doom.png">Save QR image</a>
     <a id="offline" href="QRazy-Doom.svg" download="QRazy-Doom.svg" hidden>Download offline game (SVG)</a>
     <a href="credits.txt" target="_blank" rel="noopener">Credits &amp; engine source</a>

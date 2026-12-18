@@ -6,16 +6,51 @@ const progress = $('progress')
 const canvas = $('#canvas')
 const dialog = $('dialog')
 const release = window.release
+const boot = $('#boot')
+const steps = [...document.querySelectorAll('#steps li')]
+const skip = $('#skip')
+let intro = Promise.resolve()
+let fastForward
+const skipped = new Promise(resolve => { fastForward = resolve })
 
-function stage(label, percent) {
-  status.textContent = label
-  progress.value = percent
+function finishStep(item) {
+  item.removeAttribute('aria-current')
+  item.className = 'done'
+  item.querySelector('b').textContent = '✓'
 }
+
+// Show milestones in order without blocking the decoder or the engine.
+function stage(index, detail) {
+  intro = intro.then(() => {
+    if (document.documentElement.dataset.state === 'error') return
+    if (index > 0) finishStep(steps[index - 1])
+    const current = steps[index]
+    current.setAttribute('aria-current', 'step')
+    current.querySelector('small').textContent = detail
+    status.textContent = current.querySelector('div').firstChild.textContent + ' · ' + detail
+    $('#phase').textContent = '0' + (index + 1) + ' / 04'
+    boot.dataset.step = String(index + 1)
+    progress.value = index
+    if (!skip.hidden) {
+      const duration = [460, 760, 640, 540][index]
+      return Promise.race([skipped, new Promise(resolve => setTimeout(resolve, duration))])
+    }
+  })
+}
+
+function skipIntro() {
+  skip.hidden = true
+  boot.classList.add('instant')
+  fastForward()
+}
+skip.onclick = skipIntro
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) skipIntro()
 
 function fail(error) {
   console.error(error)
   document.documentElement.dataset.state = 'error'
-  $('#boot').hidden = false
+  skipIntro()
+  boot.hidden = false
   status.textContent = error.message || 'Unable to start the game.'
   progress.hidden = true
   $('#retry').hidden = false
@@ -48,7 +83,9 @@ async function readGame() {
       view.getUint32(33) !== png.length - 57) {
     throw new Error('The QR image changed. Use the original PNG without optimization.')
   }
-  stage('Reading game pixels…', 38)
+  const source = URL.createObjectURL(new Blob([png], { type: 'image/png' }))
+  $('#preview').src = source
+  stage(1, width + ' × ' + width + ' · RGBA16')
   const rows = await inflate(png.subarray(41, -16), 'deflate')
   const stride = 1 + width * 8
   if (rows.length !== stride * width) throw new Error('Incomplete QR image.')
@@ -73,9 +110,10 @@ async function readGame() {
     }
   }
   const payload = data.subarray(0, bytes)
+  stage(2, 'SHA-256 · ' + bytes.toLocaleString('en-US') + ' B')
   await verify(payload, digest)
   // Share the exact verified PNG even after the player goes offline.
-  $('.save').href = URL.createObjectURL(new Blob([png], { type: 'image/png' }))
+  $('.save').href = source
   return payload
 }
 
@@ -120,13 +158,13 @@ async function launch() {
     document.querySelectorAll('[data-key=Digit6],[data-key=Digit7]').forEach(b => b.remove())
     $('#slots').textContent = '1–5'
   }
+  stage(0, (release.image ? 'LOCAL' : 'PNG') + ' · ' + (release.pngBytes / 1e6).toFixed(2) + ' MB')
   const payload = await readGame()
-  stage('Loading episode 1…', 68)
   const [wasmBinary, wad] = await Promise.all([
     inflate(payload.subarray(0, release.wasmBytes), 'gzip'),
     loadWad(payload.subarray(release.wasmBytes))
   ])
-  stage('Entering the hangar…', 89)
+  stage(3, 'E1M1 · ' + filename.toUpperCase())
   window.Module = {
     canvas, wasmBinary,
     // The WebAssembly port blocks on OPL initialization. Keep SDL sound effects.
@@ -142,12 +180,17 @@ async function launch() {
     onAbort(reason) { fail(new Error('Engine stopped. Reload to play again. ' + (reason || ''))) },
     onExit() { fail(new Error('Game closed. Reload to start again.')) },
     postRun() {
-      if (document.documentElement.dataset.state === 'error') return
-      document.documentElement.dataset.state = 'playing'
-      $('#boot').hidden = true
-      $('#qr').disabled = false
-      controls(canvas)
-      canvas.focus({ preventScroll: true })
+      intro.then(() => {
+        if (document.documentElement.dataset.state === 'error') return
+        finishStep(steps[steps.length - 1])
+        progress.value = steps.length
+        status.textContent = 'Game ready'
+        controls(canvas)
+        document.documentElement.dataset.state = 'playing'
+        boot.hidden = true
+        $('#qr').disabled = false
+        canvas.focus({ preventScroll: true })
+      }).catch(fail)
     }
   }
   const script = document.createElement('script')
