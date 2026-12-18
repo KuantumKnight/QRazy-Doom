@@ -1,0 +1,13 @@
+{
+  "name": "qrazy-doom",
+  "private": true,
+  "scripts": {
+    "build": "python build_web.py",
+    "preview": "python -m http.server 8766 --bind 127.0.0.1 --directory dist",
+    "test": "node --test test-web.mjs",
+    "test:offline": "node --test test-offline.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
