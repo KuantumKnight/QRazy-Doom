@@ -1,0 +1,19 @@
+QRazy Doom
+
+DOOM. Copyright 1993–1995 id Software.
+The public player uses the original 1_doom.zip shareware 1.9 archive.
+The DOOM FAQ included in that archive is by Hank Leukart.
+DOOM belongs to its respective owners. This is an independent project.
+
+The browser engine is a WebAssembly port of Chocolate Doom, GPL version 2.
+Download the corresponding source from engine-source.zip alongside this file.
+Read the license in COPYING.txt.
+
+Upstream source and build instructions
+https://github.com/cloudflare/doom-wasm/tree/65e0d3ae2ffa604155eebd96ed40da6567bd08f4
+
+Prebuilt runtime and provenance
+https://github.com/islamMendjel/project-DOOMbr/tree/e892222b66fd943bf196f285292aa15b98d89a5b/docs/engine
+
+Only the engine and its loader come from that build. The game data comes
+from a local file. Keep private builds containing a commercial IWAD private.
