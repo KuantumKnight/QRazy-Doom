@@ -180,9 +180,15 @@ def read_symbol(png):
 
 def write_reader(payload, raw, *, publish=False):
     png = (HERE / "standard.png").read_bytes()
-    # Only the picture goes into the reader. It has to reconstruct the HTML.
+    # Keep the reader self-contained. The QR is its only source of game code.
     template = (HERE / "reader.html.in").read_text("utf-8")
-    html = template.replace("@PNG@", base64.b64encode(png).decode("ascii")).encode()
+    for token, asset in {
+        "@PNG@": png,
+        "@FONT@": (HERE / "hangar.woff2").read_bytes(),
+        "@ROOM@": (HERE / "corridor.png").read_bytes(),
+    }.items():
+        template = template.replace(token, base64.b64encode(asset).decode("ascii"))
+    html = template.encode()
     (HERE / "payload.txt").write_bytes(payload.encode("ascii"))
     (HERE / "standalone.html").write_bytes(raw)
     (HERE / "inspect.html").write_bytes(html)

@@ -2,6 +2,7 @@
 *.[Ww][Aa][Dd]
 *.[Pp][Nn][Gg]
 !micro/standard.png
+!micro/corridor.png
 *.zip
 *.exe
 *.dll

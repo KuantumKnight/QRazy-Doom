@@ -158,6 +158,8 @@ for (const browserType of [chromium,webkit]) {
       viewer.on('pageerror', error => errors.push(error.message))
       viewer.setDefaultTimeout(5000)
       await viewer.goto(file)
+      await viewer.evaluate(() => document.fonts.ready)
+      assert.ok(await viewer.evaluate(() => document.fonts.check('24px Hangar')))
       await viewer.click('#run')
       await viewer.waitForFunction(()=>rows.length>0)
       await viewer.click('#run')
@@ -173,7 +175,7 @@ for (const browserType of [chromium,webkit]) {
       await viewer.click('#play')
       await viewer.frameLocator('iframe').locator('canvas').waitFor()
       await viewer.click('#back')
-      assert.equal(await viewer.locator('#run').innerText(),'Replay')
+      assert.equal(await viewer.locator('#run').textContent(),'Replay')
       // Both README links must work directly in a new tab.
       for (const anchor of ['play','read']) {
         const linked = await browser.newPage({offline:true,viewport:{width:844,height:390}})
@@ -199,7 +201,7 @@ for (const browserType of [chromium,webkit]) {
         } else {
           await linked.waitForFunction(()=>active && rows.length>0)
           await linked.click('#run')
-          assert.equal(await linked.locator('#run').innerText(),'Resume')
+          assert.equal(await linked.locator('#run').textContent(),'Resume')
         }
         await linked.close()
       }

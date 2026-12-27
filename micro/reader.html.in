@@ -2,52 +2,112 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; frame-src data:">
 <title>QRazy Doom · E1M1 in 2,953 bytes</title>
 <meta name="description" content="Play a tiny adaptation of DOOM’s Hangar straight from the 2,953 bytes in one standard QR. Step through the decoder or save the QR and take it offline.">
 <style>
+@font-face{font-family:Hangar;src:url(data:font/woff2;base64,@FONT@) format('woff2')}
 *{box-sizing:border-box}
-body{margin:0;background:#101110;color:#f5f4ed;font:16px/1.5 system-ui,sans-serif}
-main{width:min(1040px,92%);margin:clamp(20px,8vh,88px) auto}
-header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header{justify-content:space-between;border-bottom:1px solid #41423e;padding-bottom:20px}
+body{
+  margin:0;background:#080706;color:#ede4d1;
+  font:16px/1.45 Consolas,"Liberation Mono",monospace
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;
+  background:url(data:image/png;base64,@ROOM@) center/cover;
+  image-rendering:pixelated;opacity:.28
+}
+main{
+  max-width:1008px;margin:auto;min-height:100dvh;padding:36px 32px;
+  display:flex;flex-direction:column;justify-content:center;
+  text-shadow:1px 2px #000
+}
+[hidden]{display:none!important}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
 h1,h2,p,pre{margin:0}
-h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.045em}
-h2{font-size:22px;letter-spacing:-.025em;margin:4px 0 8px}
-span,pre,button,output{font:14px/1.5 Consolas,monospace}
-span,output{color:#ff996c}
-a{color:inherit;text-underline-offset:4px}
-a:hover,a:focus-visible{color:#ff996c}
-p,footer{color:#bebfb9}
-button{color:inherit;background:none;border:1px solid #686961;padding:9px 15px;cursor:pointer}
-button:enabled:hover,button:focus-visible{border-color:white;color:white}
-button:disabled{opacity:.5;cursor:default}
-#run{min-width:11ch}
-#play{background:#ff996c;color:#171310;border-color:transparent;font-weight:700}
-#play:hover{background:#ffc19c}
-#trace{display:grid;grid-template-columns:370px minmax(0,1fr);gap:clamp(28px,5vw,64px);margin:32px 0}
-figure{margin:0;position:relative;width:100%;align-self:start;line-height:0}
+h1,h2,button{font:24px/1.2 Hangar,monospace;text-transform:uppercase}
+h1{
+  font-size:48px;color:#ece3d0;line-height:1.1;
+  text-shadow:0 -2px #fff8e6,0 3px #968878,0 6px #493c31,3px 9px #070504
+}
+h1 span{
+  color:#ff5425;
+  text-shadow:0 -2px #ffb440,0 3px #b51b0c,0 6px #701409,3px 9px #070504
+}
+header p{font-size:14px;color:#d6c9b3;margin-top:10px}
+nav{gap:28px}
+button{
+  background:none;border:0;padding:12px 0;cursor:pointer;color:#f2e6cc;
+  text-shadow:0 2px #897860,2px 4px #090604;white-space:nowrap
+}
+button:disabled{opacity:.45;cursor:default}
+button:enabled:hover,button:focus-visible,a:hover,a:focus-visible{color:#ffce64}
+:focus-visible{outline:2px solid #ffce64;outline-offset:5px}
+#play{
+  display:flex;align-items:center;gap:8px;color:#ff4b32;
+  text-shadow:0 -1px #ff9659,0 2px #930f05,2px 4px #0d0301
+}
+#play::before{
+  content:"";width:12px;height:18px;background:#ffc954;
+  clip-path:polygon(0 0,25% 0,25% 16%,50% 16%,50% 33%,75% 33%,75% 42%,100% 42%,100% 58%,75% 58%,75% 67%,50% 67%,50% 84%,25% 84%,25% 100%,0 100%)
+}
+#play:hover,#play:focus-visible{color:#ffbf68}
+#trace{
+  display:grid;grid-template-columns:370px minmax(0,1fr);
+  gap:clamp(36px,5vw,66px);align-items:start;margin:32px 0 24px
+}
+figure{position:relative;margin:0;line-height:0}
 img{width:100%;aspect-ratio:1;image-rendering:pixelated}
 #line{height:2px;position:absolute;left:-6px;right:-6px;top:0;background:#ff5c22;outline:1px solid #171310}
-pre{overflow:auto;white-space:pre;tab-size:2;color:#e0e5dd;margin:18px 0 12px;max-height:230px}
+#index,output{color:#ffbd52}
+#index,footer{font-size:14px}
+h2{margin:8px 0;color:#fff1d8;text-shadow:0 2px #796b58,2px 4px #000}
+#note,footer{color:#d4c9b7}
+pre,output{font:15px/1.4 Consolas,"Liberation Mono",monospace}
+pre{overflow:auto;color:#f9f4e7;margin:18px 0 12px;max-height:230px}
 output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
-footer{border-top:1px solid #41423e;padding-top:18px;font-size:14px;justify-content:space-between}
-iframe{display:block;border:none;width:100%;height:calc(100dvh - 64px);background:#000}
-#back{margin:10px}
+footer{flex-wrap:wrap}
+a{color:#fff1d8;text-underline-offset:4px}
+#player{background:#000}
+#back{margin:0 16px;font-size:18px;height:46px}
+#player span{font-size:14px;color:#ffbd52}
+iframe{display:block;border:0;width:100%;height:calc(100dvh - 46px)}
+@media(min-width:841px) and (max-width:1008px){
+  pre,output{font-size:13px}
+  #note{font-size:14px}
+}
 @media(max-width:840px){
-  main{margin:20px auto}
-  #trace{grid-template-columns:100%;margin:20px 0;gap:18px}
+  main{max-width:540px;padding:24px 18px;justify-content:flex-start}
+  header{display:block}
+  h1{font-size:36px}
+  header p{margin-top:6px}
+  nav{margin-top:8px;gap:10px}
+  button{font-size:21px}
+  #trace{grid-template-columns:100%;gap:18px;margin:8px 0 24px}
   figure{width:min(100%,280px);margin:auto}
-  pre,output{font-size:12px}
-  pre{margin:12px 0}
-  nav{gap:8px}
-  button{padding:9px 12px}
+  #note{font-size:14px}
+  pre,output{font-size:13px}
+  pre{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:none}
+  footer{gap:10px;font-size:13px}
+  a{white-space:nowrap}
+}
+/* Below two device pixels per square, nearest-neighbor scaling loses bits. */
+@media(max-width:840px) and (max-resolution:1.4dppx){
+  img{image-rendering:auto}
+}
+@media(max-width:420px){
+  #back{font-size:15px;margin:0 8px}
+  #player span{font-size:12px}
+}
+@media(max-width:360px){
+  h2{font-size:20px}
+  pre,output,footer{font-size:12px}
 }
 </style>
 <main>
   <header>
     <div>
-      <h1>QRazy Doom</h1>
+      <h1>QRazy <span>Doom</span></h1>
       <p>E1M1 · Hangar in 2,953 bytes</p>
     </div>
     <nav aria-label="Decoder">
