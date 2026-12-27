@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-src data:">
+<title>QRazy Doom · E1M1 in 2,953 bytes</title>
+<meta name="description" content="Play a tiny adaptation of DOOM’s Hangar straight from the 2,953 bytes in one standard QR. Step through the decoder or save the QR and take it offline.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101110;color:#f5f4ed;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1040px,92%);margin:clamp(20px,8vh,88px) auto}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #41423e;padding-bottom:20px}
+h1,h2,p,pre{margin:0}
+h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.045em}
+h2{font-size:22px;letter-spacing:-.025em;margin:4px 0 8px}
+span,pre,button,output{font:14px/1.5 Consolas,monospace}
+span,output{color:#ff996c}
+a{color:inherit;text-underline-offset:4px}
+a:hover,a:focus-visible{color:#ff996c}
+p,footer{color:#bebfb9}
+button{color:inherit;background:none;border:1px solid #686961;padding:9px 15px;cursor:pointer}
+button:enabled:hover,button:focus-visible{border-color:white;color:white}
+button:disabled{opacity:.5;cursor:default}
+#run{min-width:11ch}
+#play{background:#ff996c;color:#171310;border-color:transparent;font-weight:700}
+#play:hover{background:#ffc19c}
+#trace{display:grid;grid-template-columns:370px minmax(0,1fr);gap:clamp(28px,5vw,64px);margin:32px 0}
+figure{margin:0;position:relative;width:100%;align-self:start;line-height:0}
+img{width:100%;aspect-ratio:1;image-rendering:pixelated}
+#line{height:2px;position:absolute;left:-6px;right:-6px;top:0;background:#ff5c22;outline:1px solid #171310}
+pre{overflow:auto;white-space:pre;tab-size:2;color:#e0e5dd;margin:18px 0 12px;max-height:230px}
+output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{border-top:1px solid #41423e;padding-top:18px;font-size:14px;justify-content:space-between}
+iframe{display:block;border:none;width:100%;height:calc(100dvh - 64px);background:#000}
+#back{margin:10px}
+@media(max-width:840px){
+  main{margin:20px auto}
+  #trace{grid-template-columns:100%;margin:20px 0;gap:18px}
+  figure{width:min(100%,280px);margin:auto}
+  pre,output{font-size:12px}
+  pre{margin:12px 0}
+  nav{gap:8px}
+  button{padding:9px 12px}
+}
+</style>
+<main>
+  <header>
+    <div>
+      <h1>QRazy Doom</h1>
+      <p>E1M1 · Hangar in 2,953 bytes</p>
+    </div>
+    <nav aria-label="Decoder">
+      <button id="run" disabled>Read QR</button>
+      <button id="step" disabled>Step</button>
+      <button id="play" disabled>Play</button>
+    </nav>
+  </header>
+  <section id="trace">
+    <figure><img id="qr" src="data:image/png;base64,@PNG@" alt="Standard QR containing the playable game"><div hidden id="line"></div></figure>
+    <div>
+      <span id="index"></span>
+      <h2 id="title" aria-live="polite"></h2>
+      <p id="note"></p>
+      <pre id="code" tabindex="0" aria-label="JavaScript used in this step"></pre>
+      <output id="dump" aria-live="off"></output>
+    </div>
+  </section>
+  <footer>
+    <div>Version 40-L · 177 × 177 squares · <a id="save" download="QRazy-Doom.png">Save QR</a></div>
+    <a href="https://github.com/KuantumKnight/QRazy-Doom">Source and controls</a>
+  </footer>
+</main>
+<section id="player" hidden>
+  <button id="back">Back to decoder</button>
+  <span>Reach the green square</span>
+</section>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const qr = $('qr'), run = $('run'), step = $('step'), play = $('play')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+
+// This reader handles an undamaged, square version 40-L image in byte mode.
+// It deliberately has no source for game bytes except the picture above.
+function readRow(y) {
+  const row = []
+  for (let x = 0; x < 177; x++) {
+    const i = (y + 4) * 185 + x + 4
+    row.push(pixels[4 * i] < 128 ? 1 : 0)
+  }
+  return row
+}
+
+function maskNumber(rows) {
+  let format = 0
+  for (let i=0;i<15;i++) {
+    const x = i<8 ? 8 : i===8 ? 7 : 14-i
+    const y = i<6 ? i : i===6 ? 7 : 8
+    format |= rows[y][x] << i
+  }
+  return ((format ^ 0x5412) >> 10) & 7
+}
+
+function dataBit(x,y) {
+  const p = x*y
+  const rules = [(x+y)%2, y%2, x%3, (x+y)%3,
+    ((y>>1)+Math.floor(x/3))%2, p%2+p%3,
+    (p%2+p%3)%2, ((x+y)%2+p%3)%2]
+  return rows[y][x] ^ (rules[mask] === 0)
+}
+
+function codewords() {
+  // Omit finder, version, timing, format and alignment patterns.
+  const used = Array.from({length:177}, () => new Uint8Array(177))
+  function reserve(x,y,w,h) {
+    for(let j=y;j<y+h;j++) used[j].fill(1,x,x+w)
+  }
+  reserve(0,0,9,9)
+  reserve(169,0,8,9)
+  reserve(0,169,9,8)
+  reserve(166,0,3,6)
+  reserve(0,166,6,3)
+  reserve(6,0,1,177)
+  reserve(0,6,177,1)
+  const centers = [6,30,58,86,114,142,170]
+  for (const x of centers) for (const y of centers) {
+    if (x===6 && (y===6 || y===170) || x===170 && y===6) continue
+    reserve(x-2,y-2,5,5)
+  }
+  const words = new Uint8Array(3706)
+  let n=0, up=true
+  for (let right=176;right>0;right-=2) {
+    if (right===6) right--
+    for (let i=0;i<177;i++) {
+      const y=up ? 176-i : i
+      for (const x of [right,right-1]) {
+        if (used[y][x]) continue
+        words[n>>3] |= dataBit(x,y) << (7-n%8)
+        n++
+      }
+    }
+    up=!up
+  }
+  if (n!==words.length*8) throw Error('Unexpected QR geometry')
+  return words
+}
+
+function readBlocks(words) {
+  const bytes = []
+  for (let b = 0; b < 25; b++) {
+    for (let i = 0; i < 118; i++)
+      bytes.push(words[i * 25 + b])
+    if (b >= 19) bytes.push(words[2950 + b - 19])
+  }
+  return bytes
+}
+
+function message(bytes) {
+  const bits = bytes.map(v => v.toString(2).padStart(8,'0')).join('')
+  const count = parseInt(bits.slice(4,20),2)
+  if (!bits.startsWith('0100') || count>2953) throw Error('Expected byte mode')
+  return Array.from({length:count},(_,i) =>
+    String.fromCharCode(parseInt(bits.slice(20+8*i,28+8*i),2))).join('')
+}
+
+async function inflate(bytes) {
+  const stream = new Response(bytes).body
+  const html = stream.pipeThrough(
+    new DecompressionStream('deflate')
+  )
+  return new Response(html).text()
+}
+
+const stages = [
+  ['Read the squares','Skip the white border. Each square contributes one bit.',readRow],
+  ['Remove the mask','Ignore the alignment marks and undo the pattern used to balance black and white.',dataBit],
+  ['Reassemble the message','Separate the error correction bytes and put the 25 data blocks back in order.',readBlocks],
+  ['Unpack the game','Decode the Base64 text and decompress it into a complete HTML file.',inflate],
+  ['Run E1M1','The loop below casts 240 rays, one per screen column. It stops each ray at a wall and scales the panel by distance.']
+]
+let pixels, rows=[], mask, words, url, packed, html, current=0, timer
+let elapsed=0, since=0, active=false
+const hex = bytes => Array.from(bytes.slice(0,16),v=>v.toString(16).padStart(2,'0')).join(' ')
+function compute() {
+  while (rows.length<177) rows.push(readRow(rows.length))
+  mask = maskNumber(rows)
+  words = codewords()
+  url = message(readBlocks(words))
+  if (!url.startsWith('data:text/html,')) throw Error('Invalid inline game')
+  const data = decodeURIComponent(url).split("atob('")[1].split("'")[0]
+  packed = Uint8Array.from(atob(data),c=>c.charCodeAt())
+}
+function show() {
+  const [title,note,source] = stages[current]
+  $('title').textContent=title
+  $('index').textContent='0'+(current+1)+' / 05'
+  $('note').textContent=note
+  if (source) $('code').textContent=source.toString()
+  else {
+    const start=html.search(/for\(let \w=0;\w<240;/)
+    const end=html.indexOf('for(let',start+1)
+    $('code').textContent=html.slice(start,end).replace('{','{\n  ')
+      .replace(/;(?=for|let|\w+\[)/g,';\n  ')+'\n  …'
+  }
+  $('code').scrollLeft=0
+  $('dump').textContent=[
+    'Ready to scan 177 rows',
+    'Mask '+mask+' · First 16 codewords\n'+(words ? hex(words) : ''),
+    url ? url.length+' bytes · '+url.slice(0,45)+'…' : '',
+    packed ? packed.length+' compressed bytes\n'+hex(packed) : '',
+    html ? html.length+' bytes of HTML and JavaScript' : ''
+  ][current]
+  step.disabled=current===4
+  run.textContent=current===4?'Replay':active?'Pause':elapsed?'Resume':'Read QR'
+}
+function stop() {
+  cancelAnimationFrame(timer)
+  active=false
+  run.textContent='Resume'
+}
+async function advance() {
+  $('line').hidden=true
+  elapsed=0
+  if (current===0) compute()
+  if (current===3) {
+    run.disabled=step.disabled=true
+    html=await inflate(packed)
+    run.disabled=false
+  }
+  current++
+  if (current===4) active=false
+  show()
+  if (active) start()
+}
+function frame(time) {
+  if (!active) return
+  elapsed+=Math.max(0,time-since)
+  since=time
+  const portion=Math.min(1,elapsed/3400)
+  if (!current) {
+    const row=Math.floor(portion*177)
+    while (rows.length<row) rows.push(readRow(rows.length))
+    $('line').hidden=reduced.matches
+    $('line').style.top=((4+row)/185*100)+'%'
+    const shown = reduced.matches ? Math.floor(row/44)*44 : row
+    if (shown) $('dump').textContent='Row '+shown+' / 177\n'+rows[shown-1].slice(0,48).join('')+'…'
+  }
+  if (portion===1) advance().catch(fail)
+  else timer=requestAnimationFrame(frame)
+}
+function start() {
+  active=true
+  since=performance.now()
+  run.textContent='Pause'
+  timer=requestAnimationFrame(frame)
+}
+function fail(error) {
+  stop()
+  $('dump').textContent=error.message
+  run.disabled=step.disabled=play.disabled=true
+}
+run.onclick=()=>{
+  if (active) return stop()
+  if (current===4) {
+    current=0
+    rows=[]
+    show()
+  }
+  start()
+}
+step.onclick=()=>{stop(); advance().catch(fail)}
+play.onclick=()=>{
+  stop()
+  try {
+    if (!url) compute()
+    const game=document.createElement('iframe')
+    game.title='Hangar'
+    game.sandbox='allow-scripts'
+    game.src=url
+    game.onload=()=>game.focus()
+    $('player').append(game)
+    document.querySelector('main').hidden=true
+    $('player').hidden=false
+  } catch(error) {fail(error)}
+}
+$('back').onclick=()=>{
+  document.querySelector('iframe').remove()
+  $('player').hidden=true
+  document.querySelector('main').hidden=false
+  if (location.hash==='#play') history.replaceState(null,'',location.pathname+location.search)
+  show()
+  play.focus()
+}
+qr.decode().then(()=>{
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=185
+  const c=canvas.getContext('2d')
+  c.imageSmoothingEnabled=false
+  c.drawImage(qr,0,0,185,185)
+  pixels=c.getImageData(0,0,185,185).data
+  $('save').href=qr.src
+  run.disabled=play.disabled=false
+  show()
+  if (location.hash==='#play') play.click()
+  if (location.hash==='#read') run.click()
+}).catch(fail)
+</script>
+</html>

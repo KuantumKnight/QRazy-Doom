@@ -2,12 +2,16 @@
   "name": "qrazy-doom",
   "private": true,
   "scripts": {
-    "build": "python build_web.py",
-    "preview": "python -m http.server 8766 --bind 127.0.0.1 --directory dist",
-    "test": "node --test test-web.mjs",
+    "build": "python -B micro/pack.py --pages",
+    "build:micro": "python -B micro/pack.py",
+    "preview": "python -m http.server 8766 --bind 127.0.0.1 --directory build/pages",
+    "test": "npm run build && node --test micro/test.mjs",
+    "build:legacy": "python build_web.py",
+    "test:legacy": "node --test test-web.mjs",
     "test:offline": "node --test test-offline.mjs"
   },
   "devDependencies": {
-    "playwright-core": "1.66.1"
+    "playwright-core": "1.66.1",
+    "terser": "5.51.4"
   }
 }

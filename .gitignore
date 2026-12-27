@@ -1,6 +1,7 @@
 # Local game files, packer cache and private output
 *.[Ww][Aa][Dd]
 *.[Pp][Nn][Gg]
+!micro/standard.png
 *.zip
 *.exe
 *.dll
@@ -15,6 +16,9 @@ build/
 *.spec
 *.lmp
 *.dsg
+micro/standalone.html
+micro/inspect.html
+micro/payload.txt
 
 # Python
 .venv/
