@@ -1,104 +1,309 @@
 <!doctype html>
-<html lang="en" data-type="software" data-state="loading">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#111211">
-  <meta name="page-type" content="software">
-  <meta name="site-kind" content="gaming">
-  <meta name="description" content="Scan one image. Watch the browser recover DOOM and its engine from the pixels, then play Episode 1.">
-  <title>QRazy Doom</title>
-  <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="player.css">
-  <script src="release.js"></script>
-  <script type="module" src="player.js"></script>
-</head>
-<body>
-  <main>
-    <header>
-      <h1><img src="mark.svg" width="30" height="30" alt="">QRazy <b>DOOM</b></h1>
-      <span class="edition"></span>
-      <div class="tools">
-        <button id="qr" title="Show QR code" aria-label="Show QR code" disabled>
-          <svg viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 14v3h3v4m3-8v3m-8 4h1m7 1v-1"/></svg>
-        </button>
-        <button id="sound" title="Enable sound" aria-label="Enable sound" aria-pressed="false" disabled>
-          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></svg>
-        </button>
-        <button id="menu" title="Game menu (Esc)" aria-label="Game menu" disabled>
-          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <button id="expand" title="Fullscreen" aria-label="Fullscreen">
-          <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
-        </button>
-      </div>
-    </header>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-src data:">
+<title>QRazy Doom · E1M1 in 2,953 bytes</title>
+<meta name="description" content="Play a tiny adaptation of DOOM’s Hangar straight from the 2,953 bytes in one standard QR. Step through the decoder or save the QR and take it offline.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101110;color:#f5f4ed;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1040px,92%);margin:clamp(20px,8vh,88px) auto}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #41423e;padding-bottom:20px}
+h1,h2,p,pre{margin:0}
+h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.045em}
+h2{font-size:22px;letter-spacing:-.025em;margin:4px 0 8px}
+span,pre,button,output{font:14px/1.5 Consolas,monospace}
+span,output{color:#ff996c}
+a{color:inherit;text-underline-offset:4px}
+a:hover,a:focus-visible{color:#ff996c}
+p,footer{color:#bebfb9}
+button{color:inherit;background:none;border:1px solid #686961;padding:9px 15px;cursor:pointer}
+button:enabled:hover,button:focus-visible{border-color:white;color:white}
+button:disabled{opacity:.5;cursor:default}
+#run{min-width:11ch}
+#play{background:#ff996c;color:#171310;border-color:transparent;font-weight:700}
+#play:hover{background:#ffc19c}
+#trace{display:grid;grid-template-columns:370px minmax(0,1fr);gap:clamp(28px,5vw,64px);margin:32px 0}
+figure{margin:0;position:relative;width:100%;align-self:start;line-height:0}
+img{width:100%;aspect-ratio:1;image-rendering:pixelated}
+#line{height:2px;position:absolute;left:-6px;right:-6px;top:0;background:#ff5c22;outline:1px solid #171310}
+pre{overflow:auto;white-space:pre;tab-size:2;color:#e0e5dd;margin:18px 0 12px;max-height:230px}
+output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{border-top:1px solid #41423e;padding-top:18px;font-size:14px;justify-content:space-between}
+iframe{display:block;border:none;width:100%;height:calc(100dvh - 64px);background:#000}
+#back{margin:10px}
+@media(max-width:840px){
+  main{margin:20px auto}
+  #trace{grid-template-columns:100%;margin:20px 0;gap:18px}
+  figure{width:min(100%,280px);margin:auto}
+  pre,output{font-size:12px}
+  pre{margin:12px 0}
+  nav{gap:8px}
+  button{padding:9px 12px}
+}
+</style>
+<main>
+  <header>
+    <div>
+      <h1>QRazy Doom</h1>
+      <p>E1M1 · Hangar in 2,953 bytes</p>
+    </div>
+    <nav aria-label="Decoder">
+      <button id="run" disabled>Read QR</button>
+      <button id="step" disabled>Step</button>
+      <button id="play" disabled>Play</button>
+    </nav>
+  </header>
+  <section id="trace">
+    <figure><img id="qr" src="data:image/png;base64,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" alt="Standard QR containing the playable game"><div hidden id="line"></div></figure>
+    <div>
+      <span id="index"></span>
+      <h2 id="title" aria-live="polite"></h2>
+      <p id="note"></p>
+      <pre id="code" tabindex="0" aria-label="JavaScript used in this step"></pre>
+      <output id="dump" aria-live="off"></output>
+    </div>
+  </section>
+  <footer>
+    <div>Version 40-L · 177 × 177 squares · <a id="save" download="QRazy-Doom.png">Save QR</a></div>
+    <a href="https://github.com/KuantumKnight/QRazy-Doom">Source and controls</a>
+  </footer>
+</main>
+<section id="player" hidden>
+  <button id="back">Back to decoder</button>
+  <span>Reach the green square</span>
+</section>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const qr = $('qr'), run = $('run'), step = $('step'), play = $('play')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
-    <section class="console" aria-label="Game console">
-      <div class="display">
-        <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="DOOM. Use WASD to move, left and right arrows to turn, space to fire and E to use."></canvas>
-        <div id="boot" aria-label="Loading DOOM">
-          <img class="banner" src="masthead.svg" alt="QRazy Doom" width="1200" height="232">
-          <div class="reader">
-            <div class="scanner" aria-hidden="true">
-              <img id="preview" src="mark.svg" alt="">
-              <div class="beam"></div>
-            </div>
-            <ol id="steps" aria-label="Game startup">
-              <li><b>01</b><div>Read QR image<small>qr.png</small></div></li>
-              <li><b>02</b><div>Decode pixels<small>16-bit RGBA</small></div></li>
-              <li><b>03</b><div>Verify game data<small>SHA-256</small></div></li>
-              <li><b>04</b><div>Enter the Hangar<small>E1M1</small></div></li>
-            </ol>
-          </div>
-          <div class="bootbar">
-            <span id="phase" aria-hidden="true">01 / 04</span>
-            <progress value="0" max="4" aria-label="Completed startup steps"></progress>
-            <button id="skip" type="button">Skip intro <span aria-hidden="true">»</span></button>
-          </div>
-          <div id="status" role="status">Reading QR image…</div>
-          <button id="retry" hidden>Try again</button>
-        </div>
-      </div>
+// This reader handles an undamaged, square version 40-L image in byte mode.
+// It deliberately has no source for game bytes except the picture above.
+function readRow(y) {
+  const row = []
+  for (let x = 0; x < 177; x++) {
+    const i = (y + 4) * 185 + x + 4
+    row.push(pixels[4 * i] < 128 ? 1 : 0)
+  }
+  return row
+}
 
-      <div class="touch" aria-label="Touch controls">
-        <div class="left">
-          <div id="pad" aria-label="Drag to move and turn">
-            <i></i><i></i><i></i><i></i><span></span>
-          </div>
-          <div class="pair">
-            <button data-key="KeyA" aria-label="Strafe left">◀</button>
-            <button data-key="KeyD" aria-label="Strafe right">▶</button>
-          </div>
-        </div>
-        <div class="right">
-          <button class="fire" data-key="Space">FIRE</button>
-          <button data-key="KeyE">USE</button>
-          <button data-key="Enter">ENTER</button>
-        </div>
-        <div class="weapons" aria-label="Select weapon">
-          <button data-key="Digit1">1</button><button data-key="Digit2">2</button>
-          <button data-key="Digit3">3</button><button data-key="Digit4">4</button>
-          <button data-key="Digit5">5</button><button data-key="Digit6">6</button>
-          <button data-key="Digit7">7</button>
-        </div>
-      </div>
-    </section>
-    <footer>
-      <span><kbd>WASD</kbd> Move</span><span><kbd>← →</kbd> Turn</span>
-      <span><kbd>Space</kbd> Fire</span><span><kbd>E</kbd> Use</span>
-      <span><kbd id="slots">1–7</kbd> Weapon</span><span><kbd>Esc</kbd> Menu</span>
-    </footer>
-  </main>
-  <dialog aria-labelledby="qr-title">
-    <button id="close" aria-label="Close">×</button>
-    <h2 id="qr-title">Scan to play</h2>
-    <p></p>
-    <img id="code" alt="QR code for this game" width="300" height="300">
-    <div class="scan-help">Point your camera at the code and tap the link. The game starts automatically.</div>
-    <a class="save" href="qr.png" download="QRazy-Doom.png">Save QR image</a>
-    <a id="offline" href="QRazy-Doom.svg" download="QRazy-Doom.svg" hidden>Download offline game (SVG)</a>
-    <a href="credits.txt" target="_blank" rel="noopener">Credits &amp; engine source</a>
-  </dialog>
-</body>
+function maskNumber(rows) {
+  let format = 0
+  for (let i=0;i<15;i++) {
+    const x = i<8 ? 8 : i===8 ? 7 : 14-i
+    const y = i<6 ? i : i===6 ? 7 : 8
+    format |= rows[y][x] << i
+  }
+  return ((format ^ 0x5412) >> 10) & 7
+}
+
+function dataBit(x,y) {
+  const p = x*y
+  const rules = [(x+y)%2, y%2, x%3, (x+y)%3,
+    ((y>>1)+Math.floor(x/3))%2, p%2+p%3,
+    (p%2+p%3)%2, ((x+y)%2+p%3)%2]
+  return rows[y][x] ^ (rules[mask] === 0)
+}
+
+function codewords() {
+  // Omit finder, version, timing, format and alignment patterns.
+  const used = Array.from({length:177}, () => new Uint8Array(177))
+  function reserve(x,y,w,h) {
+    for(let j=y;j<y+h;j++) used[j].fill(1,x,x+w)
+  }
+  reserve(0,0,9,9)
+  reserve(169,0,8,9)
+  reserve(0,169,9,8)
+  reserve(166,0,3,6)
+  reserve(0,166,6,3)
+  reserve(6,0,1,177)
+  reserve(0,6,177,1)
+  const centers = [6,30,58,86,114,142,170]
+  for (const x of centers) for (const y of centers) {
+    if (x===6 && (y===6 || y===170) || x===170 && y===6) continue
+    reserve(x-2,y-2,5,5)
+  }
+  const words = new Uint8Array(3706)
+  let n=0, up=true
+  for (let right=176;right>0;right-=2) {
+    if (right===6) right--
+    for (let i=0;i<177;i++) {
+      const y=up ? 176-i : i
+      for (const x of [right,right-1]) {
+        if (used[y][x]) continue
+        words[n>>3] |= dataBit(x,y) << (7-n%8)
+        n++
+      }
+    }
+    up=!up
+  }
+  if (n!==words.length*8) throw Error('Unexpected QR geometry')
+  return words
+}
+
+function readBlocks(words) {
+  const bytes = []
+  for (let b = 0; b < 25; b++) {
+    for (let i = 0; i < 118; i++)
+      bytes.push(words[i * 25 + b])
+    if (b >= 19) bytes.push(words[2950 + b - 19])
+  }
+  return bytes
+}
+
+function message(bytes) {
+  const bits = bytes.map(v => v.toString(2).padStart(8,'0')).join('')
+  const count = parseInt(bits.slice(4,20),2)
+  if (!bits.startsWith('0100') || count>2953) throw Error('Expected byte mode')
+  return Array.from({length:count},(_,i) =>
+    String.fromCharCode(parseInt(bits.slice(20+8*i,28+8*i),2))).join('')
+}
+
+async function inflate(bytes) {
+  const stream = new Response(bytes).body
+  const html = stream.pipeThrough(
+    new DecompressionStream('deflate')
+  )
+  return new Response(html).text()
+}
+
+const stages = [
+  ['Read the squares','Skip the white border. Each square contributes one bit.',readRow],
+  ['Remove the mask','Ignore the alignment marks and undo the pattern used to balance black and white.',dataBit],
+  ['Reassemble the message','Separate the error correction bytes and put the 25 data blocks back in order.',readBlocks],
+  ['Unpack the game','Decode the Base64 text and decompress it into a complete HTML file.',inflate],
+  ['Run E1M1','The loop below casts 240 rays, one per screen column. It stops each ray at a wall and scales the panel by distance.']
+]
+let pixels, rows=[], mask, words, url, packed, html, current=0, timer
+let elapsed=0, since=0, active=false
+const hex = bytes => Array.from(bytes.slice(0,16),v=>v.toString(16).padStart(2,'0')).join(' ')
+function compute() {
+  while (rows.length<177) rows.push(readRow(rows.length))
+  mask = maskNumber(rows)
+  words = codewords()
+  url = message(readBlocks(words))
+  if (!url.startsWith('data:text/html,')) throw Error('Invalid inline game')
+  const data = decodeURIComponent(url).split("atob('")[1].split("'")[0]
+  packed = Uint8Array.from(atob(data),c=>c.charCodeAt())
+}
+function show() {
+  const [title,note,source] = stages[current]
+  $('title').textContent=title
+  $('index').textContent='0'+(current+1)+' / 05'
+  $('note').textContent=note
+  if (source) $('code').textContent=source.toString()
+  else {
+    const start=html.search(/for\(let \w=0;\w<240;/)
+    const end=html.indexOf('for(let',start+1)
+    $('code').textContent=html.slice(start,end).replace('{','{\n  ')
+      .replace(/;(?=for|let|\w+\[)/g,';\n  ')+'\n  …'
+  }
+  $('code').scrollLeft=0
+  $('dump').textContent=[
+    'Ready to scan 177 rows',
+    'Mask '+mask+' · First 16 codewords\n'+(words ? hex(words) : ''),
+    url ? url.length+' bytes · '+url.slice(0,45)+'…' : '',
+    packed ? packed.length+' compressed bytes\n'+hex(packed) : '',
+    html ? html.length+' bytes of HTML and JavaScript' : ''
+  ][current]
+  step.disabled=current===4
+  run.textContent=current===4?'Replay':active?'Pause':elapsed?'Resume':'Read QR'
+}
+function stop() {
+  cancelAnimationFrame(timer)
+  active=false
+  run.textContent='Resume'
+}
+async function advance() {
+  $('line').hidden=true
+  elapsed=0
+  if (current===0) compute()
+  if (current===3) {
+    run.disabled=step.disabled=true
+    html=await inflate(packed)
+    run.disabled=false
+  }
+  current++
+  if (current===4) active=false
+  show()
+  if (active) start()
+}
+function frame(time) {
+  if (!active) return
+  elapsed+=Math.max(0,time-since)
+  since=time
+  const portion=Math.min(1,elapsed/3400)
+  if (!current) {
+    const row=Math.floor(portion*177)
+    while (rows.length<row) rows.push(readRow(rows.length))
+    $('line').hidden=reduced.matches
+    $('line').style.top=((4+row)/185*100)+'%'
+    const shown = reduced.matches ? Math.floor(row/44)*44 : row
+    if (shown) $('dump').textContent='Row '+shown+' / 177\n'+rows[shown-1].slice(0,48).join('')+'…'
+  }
+  if (portion===1) advance().catch(fail)
+  else timer=requestAnimationFrame(frame)
+}
+function start() {
+  active=true
+  since=performance.now()
+  run.textContent='Pause'
+  timer=requestAnimationFrame(frame)
+}
+function fail(error) {
+  stop()
+  $('dump').textContent=error.message
+  run.disabled=step.disabled=play.disabled=true
+}
+run.onclick=()=>{
+  if (active) return stop()
+  if (current===4) {
+    current=0
+    rows=[]
+    show()
+  }
+  start()
+}
+step.onclick=()=>{stop(); advance().catch(fail)}
+play.onclick=()=>{
+  stop()
+  try {
+    if (!url) compute()
+    const game=document.createElement('iframe')
+    game.title='Hangar'
+    game.sandbox='allow-scripts'
+    game.src=url
+    game.onload=()=>game.focus()
+    $('player').append(game)
+    document.querySelector('main').hidden=true
+    $('player').hidden=false
+  } catch(error) {fail(error)}
+}
+$('back').onclick=()=>{
+  document.querySelector('iframe').remove()
+  $('player').hidden=true
+  document.querySelector('main').hidden=false
+  if (location.hash==='#play') history.replaceState(null,'',location.pathname+location.search)
+  show()
+  play.focus()
+}
+qr.decode().then(()=>{
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=185
+  const c=canvas.getContext('2d')
+  c.imageSmoothingEnabled=false
+  c.drawImage(qr,0,0,185,185)
+  pixels=c.getImageData(0,0,185,185).data
+  $('save').href=qr.src
+  run.disabled=play.disabled=false
+  show()
+  if (location.hash==='#play') play.click()
+  if (location.hash==='#read') run.click()
+}).catch(fail)
+</script>
 </html>
