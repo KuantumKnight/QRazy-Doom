@@ -1,6 +1,8 @@
-# Building QRazy Doom
+# Earlier builds using extra PNG pixels
 
-[Play Episode 1](https://kuantumknight.github.io/QRazy-Doom/) · [Project overview](../README.md)
+[Build the current standard QR](../micro/README.md) · [Project overview](../README.md)
+
+These are the instructions for the earlier, high-capacity PNG experiments. The current GitHub Pages site serves the 2,953-byte Hangar game.
 
 ## Scan-to-play website
 
@@ -25,7 +27,7 @@ Open [the local preview](http://127.0.0.1:8766/) on this computer. The build cre
 
 ### Hosting
 
-The default QR points to `https://kuantumknight.github.io/QRazy-Doom/`. A build prepares local files. To deploy your own copy, serve the contents of the ZIP at the encoded address over HTTPS. For a different host or path, rebuild before printing the QR.
+The default address now opens the standard QR game. To host this earlier experiment on a separate path, set the address before building and serve the contents of the ZIP at that location over HTTPS.
 
 ```powershell
 python build_web.py --base-url https://example.org/doom/
@@ -54,7 +56,7 @@ After building the public site, use Node.js 20 or later, installed Chrome and th
 ```powershell
 npm ci
 npx playwright-core install webkit
-npm test
+npm run test:legacy
 npm run test:offline
 ```
 

@@ -1,96 +1,100 @@
 <p align="center">
-  <a href="https://kuantumknight.github.io/QRazy-Doom/"><img src="web/masthead.svg" width="100%" alt="QRazy Doom"></a>
+  <a href="https://kuantumknight.github.io/QRazy-Doom/#play"><img src="web/masthead.svg" width="100%" alt="QRazy Doom"></a>
 </p>
 
-<h3 align="center">One QR image holds all nine maps of DOOM Episode 1 and the engine that runs them.</h3>
+<h1 align="center">DOOM’s Hangar, rebuilt in 2,953 bytes</h1>
 
 <p align="center">
-  <a href="https://kuantumknight.github.io/QRazy-Doom/"><img src="https://kuantumknight.github.io/QRazy-Doom/qr.png" width="288" alt="Scan with your phone or click to play DOOM"></a>
+  One standard QR holds the entire mini-game. Six enemies, one exit, zero bytes left.
+</p>
+
+<p align="center">
+  <a href="https://kuantumknight.github.io/QRazy-Doom/#play"><strong>▶ Play now</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://kuantumknight.github.io/QRazy-Doom/#read"><strong>Watch it decode</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://kuantumknight.github.io/QRazy-Doom/qr.png">Full-size QR</a>
+  &nbsp; · &nbsp;
+  <a href="https://kuantumknight.github.io/QRazy-Doom/payload.txt">Raw scan text</a>
+</p>
+
+<p align="center">
+  <a href="https://kuantumknight.github.io/QRazy-Doom/qr.png"><img src="micro/standard.png" width="370" align="middle" alt="Version 40-L QR containing the game. Open the full-size image to scan."></a>
   &nbsp;
-  <a href="https://kuantumknight.github.io/QRazy-Doom/"><img src="docs/hangar.gif" width="384" alt="Gameplay recorded in the browser on E1M1, Hangar"></a>
+  <a href="https://kuantumknight.github.io/QRazy-Doom/#play"><img src="docs/micro-hangar.gif" width="430" align="middle" alt="Actual gameplay from the scanned QR. Turning into the green corridor and clearing the first two guards."></a>
 </p>
 
-<p align="center">
-  <strong>Point your phone camera at the QR → tap the link → enter the Hangar.</strong><br>
-  On the same device? Click either image to play.
-</p>
+<p align="center"><sub>Open the QR to scan it. Click the gameplay clip to jump in.</sub></p>
 
-<p align="center">
-  <a href="https://kuantumknight.github.io/QRazy-Doom/"><strong>▶ Play now</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://kuantumknight.github.io/QRazy-Doom/QRazy-Doom.svg">Open offline SVG</a>
-  &nbsp; · &nbsp;
-  <a href="https://kuantumknight.github.io/QRazy-Doom/qr.png">Original PNG</a>
-  &nbsp; · &nbsp;
-  <a href="docs/building.md">Build your own</a>
-</p>
+## Try it in airplane mode
 
-## How do you fit DOOM in a QR code?
+1. Open the [full-size QR](https://kuantumknight.github.io/QRazy-Doom/qr.png) on another screen or print it.
+2. Turn off your phone’s internet. Scan with a reader that lets you **copy the full text**.
+3. Paste the whole thing, starting with `data:text/html,`, into your browser’s address bar and press Enter.
 
-Zoom in on the [original image](https://kuantumknight.github.io/QRazy-Doom/qr.png). See that colored grain? **Those pixels are storing the game.**
+Some cameras refuse to open [data URLs](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes/data#security_issues). If yours does, [play here](https://kuantumknight.github.io/QRazy-Doom/#play). The page reads the same black and white squares in your browser. No game files are fetched after it loads.
 
-A [standard QR code](https://www.qrcode.com/en/about/standards.html) can hold at most 2,953 binary bytes. Your camera reads a **43-byte URL**. The browser opens that address, fetches the original 16-bit PNG, and reads **3,133,499 bytes** from the very same image.
+**Reach the green square.** The white dot is you. Red dots are enemies. For a perfect run, finish with `6/6` and `HP 100%`.
 
-| Boot step | What happens |
-| :--- | :--- |
-| `01`  **Read QR image** | The player opens the 682 × 682 PNG. The big squares in three corners help your camera find the code. |
-| `02`  **Decode pixels** | Most pixels carry seven bytes across red, green, blue and alpha. The three corner regions carry four each to keep their edges crisp. |
-| `03`  **Verify game data** | The player checks the SHA-256 digest, unpacks the engine and the original shareware archive in memory, then checks the game file again. |
-| `04`  **Enter the Hangar** | Chocolate Doom runs in WebAssembly and drops you into `E1M1`. There’s no separate game download or installer. |
+| | Move | Turn | Fire | Restart |
+| --- | --- | --- | --- | --- |
+| Keyboard | W / S or ↑ / ↓ | A / D or ← / → | Space | Enter |
+| Touch | Hold ∧ / ∨ | Hold ‹ / › | Hold FIRE | Tap after the round |
 
-<details>
-<summary><strong>Show me the byte count</strong></summary>
+## What survived the squeeze?
+
+The original shareware data weighs **4,196,020 bytes**. I kept one level, E1M1, and wrote a tiny JavaScript engine to run it.
+
+- **The map** comes from the original Hangar walls and sectors, sampled onto a 76 × 48 grid. The start, exit and six enemy positions come from the level data.
+- **The art** comes from the original pistol, guard, imp and wall panels. Each sprite gets 20 × 20 pixels. The wall gets 12 × 24.
+- **The renderer** casts 240 rays per frame. The minimap, collisions, combat, keyboard and touch controls all live inside the QR.
+
+The original engine, other levels, sound and inventory are gone. Doors stay open and the floors are flat.
+
+## Where every byte went
 
 ```text
-  682,811 B  WebAssembly engine, compressed
-2,450,688 B  Original 1_doom.zip
-───────────
-3,133,499 B  Stored in the pixels
-3,142,972 B  Available in this layout
-    9,473 B  Spare
+7,701 B   HTML + game code + map + artwork
+2,039 B   after DEFLATE compression
+
+2,719 B   compressed game encoded as Base64
+  234 B   data URL and browser loader
+───────
+2,953 B   total in the QR
+    0 B   free
 ```
 
-The three protected corners each measure 112 × 112 pixels. That gives `682² × 7 − 3 × 112² × 3 = 3,142,972` usable bytes. The game uses **99.70% of the pixel capacity**.
+That fills the [standard byte capacity](https://www.qrcode.com/en/about/standards.html) of a version 40-L QR. The PNG file is larger because it draws those 177 × 177 squares at seven pixels per square.
 
-Want to see the decode happen? Open your browser’s Network panel and reload the player. The request for `qr.png` brings in both the WebAssembly binary and the game data. Follow the bytes in [the encoder](build_web.py) and [the browser reader](web/player.js).
+## Prove it from the squares
 
-</details>
+The [decoder](https://kuantumknight.github.io/QRazy-Doom/#read) walks through the actual code. Pause at any step to see the bits, the mask, the first 16 codewords, the compressed bytes and the raycasting loop.
 
-## Take it offline
+The [test](micro/test.mjs) goes further. It keeps one bit per square, redraws the QR at a different size, scans it again and launches the result with networking disabled. A bot reads the minimap and plays to the exit. A second run checks what happens if you never fire.
 
-1. Open the [player](https://kuantumknight.github.io/QRazy-Doom/) and tap the QR icon.
-2. Select **Download offline game (SVG)**. Keep that one file.
-3. Open the SVG directly in Chrome or Edge and tap the QR. Try it in airplane mode.
+<details>
+<summary><strong>Build the player from the QR in this repo</strong></summary>
 
-The SVG contains the original PNG and the player that reads it. A camera scan needs internet. A screenshot or printout can still open the link, but it loses the game bytes.
-
-## Controls
-
-| Action | Keyboard | Phone |
-| --- | --- | --- |
-| Move and turn | **W S** to walk, **← →** to turn | Drag the pad |
-| Strafe | **A D** | Tap the arrows |
-| Fire | **Space** | Hold **Fire** |
-| Open a door or flip a switch | **E** | **Use** |
-| Change weapon | **1–5** | Number buttons |
-| Menu | **Esc**, arrows, **Enter** | Menu icon, pad, **Enter** |
-
-Sound effects depend on browser support. Music is disabled in this port. Saves last until the tab closes or reloads.
-
-## Build it yourself
-
-With Python 3.11+ and the original DOOM 1.9 shareware installer `1_doom.zip` in the project folder, run these commands.
+With Python 3.11+ installed, run these commands from the project root.
 
 ```sh
 python -m pip install -r requirements.txt
-python build_web.py
-python -m http.server 8766 --bind 127.0.0.1 --directory dist
+python -B micro/pack.py --pages
 ```
 
-Open [localhost](http://127.0.0.1:8766/) or take `offline/QRazy-Doom.svg` with you. The [build guide](docs/building.md) covers custom URLs, private IWADs, tests, the Windows packer and byte-for-byte recovery.
+Open `build/pages/index.html` offline. The only game input is [standard.png](micro/standard.png). To rebuild the QR from your own DOOM 1.9 shareware archive or run the browser tests, see the [build guide](micro/README.md).
+
+</details>
+
+<details>
+<summary><strong>What happened to the nine-map version?</strong></summary>
+
+The [earlier experiment](docs/building.md) hid Episode 1 in the color channels of a large PNG. A normal scan picked up a web link. Redrawing its squares lost the game. That became the test this version had to pass.
+
+</details>
 
 ---
 
-Built by [KuantumKnight](https://github.com/KuantumKnight) after [QRazy Tetris](https://github.com/KuantumKnight/QRazy-Tetris). The public build plays **Knee-Deep in the Dead**, the shareware episode of DOOM by id Software.
+[Game source](micro/game.html) · [Packer](micro/pack.py) · [Decoder](micro/reader.html.in) · [QRazy Tetris](https://github.com/KuantumKnight/QRazy-Tetris)
 
-[Project license](LICENSE) · [Engine credits](web/credits.txt) · [Engine source](https://kuantumknight.github.io/QRazy-Doom/engine-source.zip) · [GPL](https://kuantumknight.github.io/QRazy-Doom/COPYING.txt)
+Built by [KuantumKnight](https://github.com/KuantumKnight). DOOM and the original game art belong to id Software. This is an independent fan project. The [MIT license](LICENSE) covers the project’s own code.
