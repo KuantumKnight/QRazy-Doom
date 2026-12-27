@@ -3,6 +3,7 @@
 *.[Pp][Nn][Gg]
 !micro/standard.png
 !micro/corridor.png
+!docs/menu/*.png
 *.zip
 *.exe
 *.dll
